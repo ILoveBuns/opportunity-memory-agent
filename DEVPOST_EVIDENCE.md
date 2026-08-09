@@ -10,8 +10,14 @@ Verified on 2026-08-05.
 - CI workflow: `https://github.com/ILoveBuns/opportunity-memory-agent/actions/workflows/tests.yml`
 - Narrated demo: `https://github.com/ILoveBuns/opportunity-memory-agent/raw/main/assets/opportunity-memory-agent-devpost-1080p.mp4`
 - Cover image: `https://raw.githubusercontent.com/ILoveBuns/opportunity-memory-agent/main/assets/opportunity-memory-agent-cover.png`
-- Current commit tests: 15/15 passed locally on 2026-08-08. GitHub Actions runs
-  the same complete `python -m pytest -q` suite on Python 3.11 and 3.12.
+- The frozen judging ZIP remains bound to source commit `f1390068` and its
+  recorded 12-test receipt; post-submission repository changes are not part of
+  that uploaded artifact.
+- Public repository hardening as of 2026-08-09: main commit `f9afeb1`, with
+  17/17 tests passing on Python 3.11 and 3.12 in GitHub Actions run
+  `31321757691`. Ranked actions and Gemini briefs now exclude expired
+  opportunities instead of treating them as maximally urgent, and the test
+  workflow uses the current v7 checkout/setup-python actions runtime.
 
 ## Artifact integrity
 
