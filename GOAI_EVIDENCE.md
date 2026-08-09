@@ -2,11 +2,15 @@
 
 Verified through the successful third preliminary submission on 2026-08-05.
 
-## Reproducibility
+## Final judging artifact reproducibility
 
 - Public repository: `https://github.com/ILoveBuns/opportunity-memory-agent`
-- Exact source commit: recorded by `GOAI_PACKAGE_MANIFEST.txt` inside the generated ZIP
-- Automated tests: `10 passed` with `PYTHONPATH=.:.deps .deps/bin/pytest -q`
+- Exact source commit: `f1390068e979534cedf52c7d2caf014c79a8837a`,
+  recorded by `GOAI_PACKAGE_MANIFEST.txt` inside the submitted ZIP
+- Automated tests at that commit: `12 passed` with
+  `PYTHONPATH=.:.deps .deps/bin/pytest -q`
+- Final submitted ZIP: 4,345,208 bytes, SHA-256
+  `b83ca83ec41cfd005ccf9bb9ae6721e610b3bf266f34f69cec0dee92286e0eb2`
 - Proposal: `GOAI_PROPOSAL.pdf`
 - Narrated demo: `goai-demo-output/opportunity-memory-agent-goai-1080p.mp4`
 - Product evidence: the video includes a shared-Chromium capture of the real dashboard and ranked API result, visibly labelled as synthetic in-memory demo data
@@ -24,12 +28,13 @@ Verified through the successful third preliminary submission on 2026-08-05.
 - The project does not claim revenue, customers, awards, or a live cloud deployment.
 - Identity, legal terms, payment details, and any on-site participation commitment remain for the entrant to confirm.
 
-## Platform evidence
+## Platform submission history
 
 - Registration is complete for the Boundless Agents track.
 - Initial submission: `机会记忆智能体`, 2026-08-02 01:29:21, 8.0 MB, under review.
 - Organizer notice dated 2026-08-03 requests re-upload of locally retained original ZIP files because some platform-stored attachments were corrupted.
-- Submission counter is 1/3; the latest successful submission before the deadline becomes the judging version.
+- The platform allowed three preliminary attempts; the latest successful
+  submission before the deadline becomes the judging version.
 - Re-upload instructions and acceptance criteria are recorded in `GOAI_REUPLOAD_GUIDE.md`.
 - On 2026-08-04 the second submission form was prepared with the project name,
   public repository URL, and the verified 4,320,499-byte ZIP. The form remains
