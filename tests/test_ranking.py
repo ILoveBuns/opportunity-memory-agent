@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from app.models import Opportunity
-from app.ranking import rank_action
+from app.ranking import is_actionable, rank_action
 
 
 def opportunity(**overrides):
@@ -33,3 +33,12 @@ def test_blocker_reduces_priority():
     active = rank_action(opportunity(status="active"), now)
     blocked = rank_action(opportunity(status="blocked"), now)
     assert active.urgency_score > blocked.urgency_score
+
+
+def test_expired_opportunity_is_not_actionable():
+    now = datetime.now(timezone.utc)
+    expired = opportunity(deadline=now - timedelta(seconds=1))
+    current = opportunity(deadline=now + timedelta(seconds=1))
+
+    assert not is_actionable(expired, now)
+    assert is_actionable(current, now)

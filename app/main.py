@@ -13,7 +13,7 @@ from .models import (
     OpportunityCreate,
     RankedAction,
 )
-from .ranking import rank_action
+from .ranking import is_actionable, rank_action
 from .repository import (
     ExecutionNotFoundError,
     InvalidExecutionStateError,
@@ -71,7 +71,7 @@ def get_memory(opportunity_id: str, repository: Repository = Depends(get_reposit
 @app.get("/actions", response_model=list[RankedAction])
 def get_actions(repository: Repository = Depends(get_repository)):
     return sorted(
-        (rank_action(item) for item in repository.actionable()),
+        (rank_action(item) for item in repository.actionable() if is_actionable(item)),
         key=lambda action: action.urgency_score,
         reverse=True,
     )
@@ -80,7 +80,7 @@ def get_actions(repository: Repository = Depends(get_repository)):
 @app.get("/actions/brief")
 def get_action_brief(repository: Repository = Depends(get_repository)):
     actions = sorted(
-        (rank_action(item) for item in repository.actionable()),
+        (rank_action(item) for item in repository.actionable() if is_actionable(item)),
         key=lambda action: action.urgency_score,
         reverse=True,
     )
