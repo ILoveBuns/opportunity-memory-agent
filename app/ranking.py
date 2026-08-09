@@ -3,6 +3,17 @@ from datetime import datetime, timezone
 from .models import Opportunity, RankedAction
 
 
+def is_actionable(item: Opportunity, now: datetime | None = None) -> bool:
+    """Return whether an opportunity can still receive a next action."""
+    if item.deadline is None:
+        return True
+    now = now or datetime.now(timezone.utc)
+    deadline = item.deadline
+    if deadline.tzinfo is None:
+        deadline = deadline.replace(tzinfo=timezone.utc)
+    return deadline > now
+
+
 def rank_action(item: Opportunity, now: datetime | None = None) -> RankedAction:
     now = now or datetime.now(timezone.utc)
     deadline_score = 0.0

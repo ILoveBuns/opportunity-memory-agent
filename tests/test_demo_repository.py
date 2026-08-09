@@ -58,3 +58,26 @@ def test_demo_repository_drives_real_health_and_actions_endpoints() -> None:
 
     assert len(actions) == 1
     assert actions[0]["opportunity"]["name"] == "Runnable product demo"
+
+
+def test_actions_endpoint_excludes_expired_opportunities() -> None:
+    repository = DemoRepository()
+    repository.create(
+        OpportunityCreate(
+            name="Expired high-value distraction",
+            reward_usd=100000,
+            deadline=datetime.now(timezone.utc) - timedelta(minutes=1),
+            confidence=1.0,
+            next_action="Do not recommend",
+        )
+    )
+    repository.create(payload("Current opportunity"))
+    app.dependency_overrides[get_repository] = lambda: repository
+    try:
+        actions = TestClient(app).get("/actions").json()
+    finally:
+        app.dependency_overrides.clear()
+
+    assert [item["opportunity"]["name"] for item in actions] == [
+        "Current opportunity"
+    ]
