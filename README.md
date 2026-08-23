@@ -55,7 +55,8 @@ are created automatically by this repository.
 - `GET /actions` ranks the next actions using deadline, status, and confidence.
 - `GET /actions/brief` asks Gemini for an evidence-grounded Markdown action brief.
 - `POST /opportunities/{id}/executions/evidence-check` creates a bounded,
-  deterministic verification plan. Separate approval and run endpoints enforce
+  deterministic verification plan. A required idempotency key returns the same
+  plan for safe retries and rejects key reuse with different evidence. Separate approval and run endpoints enforce
   a visible plan → human approval → execution → verification → memory loop.
 - `GET /health` reports service and database health.
 

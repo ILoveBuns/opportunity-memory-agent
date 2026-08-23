@@ -16,12 +16,13 @@ from .models import (
 from .ranking import rank_action
 from .repository import (
     ExecutionNotFoundError,
+    IdempotencyConflictError,
     InvalidExecutionStateError,
     OpportunityNotFoundError,
     Repository,
 )
 
-app = FastAPI(title="Opportunity Memory Agent", version="0.1.0")
+app = FastAPI(title="Opportunity Memory Agent", version="0.2.0")
 
 
 def get_repository() -> Repository:
@@ -106,6 +107,8 @@ def plan_evidence_check(
         return repository.plan_evidence_check(opportunity_id, payload)
     except OpportunityNotFoundError as error:
         raise HTTPException(status_code=404, detail="opportunity not found") from error
+    except IdempotencyConflictError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 
 @app.post("/executions/{execution_id}/approve", response_model=Execution)
