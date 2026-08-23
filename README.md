@@ -55,7 +55,8 @@ are created automatically by this repository.
 - `GET /actions` ranks the next actions using deadline, status, and confidence.
 - `GET /actions/brief` asks Gemini for an evidence-grounded Markdown action brief.
 - `POST /opportunities/{id}/executions/evidence-check` creates a bounded,
-  deterministic verification plan. Separate approval and run endpoints enforce
+  deterministic verification plan. A required idempotency key returns the same
+  plan for safe retries and rejects key reuse with different evidence. Separate approval and run endpoints enforce
   a visible plan → human approval → execution → verification → memory loop.
 - `GET /health` reports service and database health.
 
@@ -94,6 +95,12 @@ the generated media stays outside version control, while the script, real dashbo
 capture, and narration remain reproducible and reviewable. Run
 `./make_goai_submission_package.sh` after committing to create a focused archive
 whose manifest binds the source commit, tests, PDF, and video hashes.
+
+`GOAI_SEMIFINAL_READINESS.md` and `GOAI_SEMIFINAL_PROPOSAL.md` prepare a separate,
+truthful semifinal candidate path without changing the frozen preliminary-round
+artifact. After qualification requirements are confirmed, run
+`./make_goai_semifinal_package.sh` from a clean commit to create an independently
+hashed candidate package. These files do not claim that the project has qualified.
 
 Run `./make_devpost_demo_video.sh` to generate the English-narrated, 1080p
 CockroachDB × AWS overview. The video explicitly distinguishes reproducible local

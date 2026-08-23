@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS executions (
     id UUID PRIMARY KEY,
     opportunity_id UUID NOT NULL REFERENCES opportunities(id) ON DELETE CASCADE,
     action_kind STRING NOT NULL CHECK (action_kind IN ('verify_evidence_sha256')),
+    idempotency_key STRING NOT NULL,
     state STRING NOT NULL CHECK (state IN ('planned','approved','succeeded','failed')),
     input JSONB NOT NULL,
     result JSONB NULL,
@@ -35,6 +36,11 @@ CREATE TABLE IF NOT EXISTS executions (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     INDEX (opportunity_id, created_at)
 );
+
+ALTER TABLE executions ADD COLUMN IF NOT EXISTS idempotency_key STRING;
+CREATE UNIQUE INDEX IF NOT EXISTS executions_idempotency_key
+    ON executions (opportunity_id, action_kind, idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
 """
 
 

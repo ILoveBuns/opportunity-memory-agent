@@ -19,6 +19,7 @@ from .models import (
 )
 from .repository import (
     ExecutionNotFoundError,
+    IdempotencyConflictError,
     InvalidExecutionStateError,
     OpportunityNotFoundError,
 )
@@ -45,6 +46,7 @@ class DemoRepository:
         self._opportunities: dict[str, Opportunity] = {}
         self._events: dict[str, list[MemoryEvent]] = {}
         self._executions: dict[str, Execution] = {}
+        self._execution_keys: dict[tuple[str, str], str] = {}
         self._lock = RLock()
 
     @contextmanager
@@ -125,20 +127,32 @@ class DemoRepository:
                 raise OpportunityNotFoundError(opportunity_id)
             now = datetime.now(timezone.utc)
             actual_sha256 = hashlib.sha256(payload.evidence.encode("utf-8")).hexdigest()
+            execution_input = {
+                "actual_sha256": actual_sha256,
+                "expected_sha256": payload.expected_sha256,
+                "evidence_bytes": len(payload.evidence.encode("utf-8")),
+            }
+            key = (opportunity_id, payload.idempotency_key)
+            existing_id = self._execution_keys.get(key)
+            if existing_id is not None:
+                existing = self._executions[existing_id]
+                if existing.input != execution_input:
+                    raise IdempotencyConflictError(
+                        "idempotency key already belongs to a different evidence check"
+                    )
+                return existing
             execution = Execution(
                 id=str(uuid4()),
                 opportunity_id=opportunity_id,
                 action_kind="verify_evidence_sha256",
+                idempotency_key=payload.idempotency_key,
                 state="planned",
-                input={
-                    "actual_sha256": actual_sha256,
-                    "expected_sha256": payload.expected_sha256,
-                    "evidence_bytes": len(payload.evidence.encode("utf-8")),
-                },
+                input=execution_input,
                 created_at=now,
                 updated_at=now,
             )
             self._executions[execution.id] = execution
+            self._execution_keys[key] = execution.id
             self.append_event(
                 opportunity_id,
                 MemoryEventCreate(

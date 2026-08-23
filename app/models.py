@@ -55,6 +55,7 @@ class EvidenceCheckCreate(BaseModel):
 
     evidence: str = Field(min_length=1, max_length=100_000)
     expected_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    idempotency_key: str = Field(min_length=8, max_length=100)
 
 
 class ExecutionApproval(BaseModel):
@@ -65,6 +66,7 @@ class Execution(BaseModel):
     id: str
     opportunity_id: str
     action_kind: Literal["verify_evidence_sha256"]
+    idempotency_key: str | None = None
     state: ExecutionState
     input: dict[str, Any]
     result: dict[str, Any] | None = None

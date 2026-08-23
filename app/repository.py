@@ -29,6 +29,10 @@ class InvalidExecutionStateError(ValueError):
     pass
 
 
+class IdempotencyConflictError(ValueError):
+    pass
+
+
 class Repository:
     def __init__(self, database_url: str | None = None):
         self.database_url = database_url or os.environ["DATABASE_URL"]
@@ -120,6 +124,11 @@ class Repository:
     ) -> Execution:
         execution_id = str(uuid4())
         actual_sha256 = hashlib.sha256(payload.evidence.encode("utf-8")).hexdigest()
+        execution_input = {
+            "actual_sha256": actual_sha256,
+            "expected_sha256": payload.expected_sha256,
+            "evidence_bytes": len(payload.evidence.encode("utf-8")),
+        }
         with self.connection() as connection, connection.transaction():
             if connection.execute(
                 "SELECT 1 FROM opportunities WHERE id = %s", (opportunity_id,)
@@ -127,21 +136,31 @@ class Repository:
                 raise OpportunityNotFoundError(opportunity_id)
             row = connection.execute(
                 """INSERT INTO executions
-                   (id, opportunity_id, action_kind, state, input)
-                   VALUES (%s, %s, 'verify_evidence_sha256', 'planned', %s)
+                   (id, opportunity_id, action_kind, idempotency_key, state, input)
+                   VALUES (%s, %s, 'verify_evidence_sha256', %s, 'planned', %s)
+                   ON CONFLICT (opportunity_id, action_kind, idempotency_key)
+                   DO NOTHING
                    RETURNING *""",
                 (
                     execution_id,
                     opportunity_id,
-                    Jsonb(
-                        {
-                            "actual_sha256": actual_sha256,
-                            "expected_sha256": payload.expected_sha256,
-                            "evidence_bytes": len(payload.evidence.encode("utf-8")),
-                        }
-                    ),
+                    payload.idempotency_key,
+                    Jsonb(execution_input),
                 ),
             ).fetchone()
+            if row is None:
+                existing = connection.execute(
+                    """SELECT * FROM executions
+                       WHERE opportunity_id = %s
+                         AND action_kind = 'verify_evidence_sha256'
+                         AND idempotency_key = %s""",
+                    (opportunity_id, payload.idempotency_key),
+                ).fetchone()
+                if existing["input"] != execution_input:
+                    raise IdempotencyConflictError(
+                        "idempotency key already belongs to a different evidence check"
+                    )
+                return Execution.model_validate(existing)
             connection.execute(
                 """INSERT INTO memory_events (id, opportunity_id, kind, detail)
                    VALUES (%s, %s, 'progress', %s)""",
