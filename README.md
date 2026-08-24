@@ -54,6 +54,10 @@ are created automatically by this repository.
 - `GET /opportunities/{id}/memory` returns the complete durable timeline.
 - `GET /actions` ranks the next actions using deadline, status, and confidence.
 - `GET /actions/brief` asks Gemini for an evidence-grounded Markdown action brief.
+- `POST /opportunities/{id}/notification-intents` records a deduplicated
+  notification intent without sending an external message or persisting its raw
+  content. Safe retries return the original digest receipt; changed content with
+  the same key fails closed.
 - `POST /opportunities/{id}/executions/evidence-check` creates a bounded,
   deterministic verification plan. A required idempotency key returns the same
   plan for safe retries and rejects key reuse with different evidence. Separate approval and run endpoints enforce
@@ -67,6 +71,17 @@ explicit approval, a mismatch fails closed and blocks the opportunity, and the
 result is appended to the immutable timeline. This demonstrates the control
 plane required for future external adapters without pretending that the demo
 can submit entries, spend money, or cross account boundaries.
+
+Notification intents use a separate `(opportunity, channel, deduplication key)`
+constraint. Only content SHA-256 and byte count are stored, so the control plane
+can prove that one reminder was planned without claiming delivery or retaining
+message text.
+
+Run `PYTHONPATH=.:.deps python3 scripts/run_semifinal_benchmark.py` to emit an
+explicitly synthetic JSON receipt covering deadline ranking, blocked-to-active
+recovery, approval-gated evidence execution, action idempotency, notification
+deduplication, conflict rejection, and raw-content exclusion. The receipt is
+reproducibility evidence only—not customer, revenue, or production evidence.
 
 The Gemini integration receives only the ten highest-ranked opportunity records
 and is instructed to treat their values as untrusted data and not to invent
@@ -101,6 +116,11 @@ truthful semifinal candidate path without changing the frozen preliminary-round
 artifact. After qualification requirements are confirmed, run
 `./make_goai_semifinal_package.sh` from a clean commit to create an independently
 hashed candidate package. These files do not claim that the project has qualified.
+The package generator reruns the synthetic benchmark and includes its JSON
+receipt and script in the manifest.
+`GOAI_SEMIFINAL_DEMO_SCRIPT.md` provides a continuous sub-four-minute sequence
+that visibly covers recovery, approval-gated execution, notification
+deduplication, conflict rejection, and the synthetic benchmark disclosure.
 
 Run `./make_devpost_demo_video.sh` to generate the English-narrated, 1080p
 CockroachDB × AWS overview. The video explicitly distinguishes reproducible local

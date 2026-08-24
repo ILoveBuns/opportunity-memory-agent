@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 Status = Literal["candidate", "active", "blocked", "submitted", "closed"]
 EventKind = Literal["created", "review", "progress", "blocker", "submission"]
 ExecutionState = Literal["planned", "approved", "succeeded", "failed"]
+NotificationChannel = Literal["email", "webhook", "in_app"]
 
 
 class OpportunityCreate(BaseModel):
@@ -73,3 +74,19 @@ class Execution(BaseModel):
     approval_note: str | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class NotificationIntentCreate(BaseModel):
+    channel: NotificationChannel
+    deduplication_key: str = Field(min_length=8, max_length=100)
+    content: str = Field(min_length=2, max_length=10_000)
+
+
+class NotificationIntentReceipt(BaseModel):
+    id: str
+    opportunity_id: str
+    channel: NotificationChannel
+    deduplication_key: str
+    content_digest: str
+    content_bytes: int
+    created_at: datetime

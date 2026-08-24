@@ -9,6 +9,8 @@ from .models import (
     ExecutionApproval,
     MemoryEvent,
     MemoryEventCreate,
+    NotificationIntentCreate,
+    NotificationIntentReceipt,
     Opportunity,
     OpportunityCreate,
     RankedAction,
@@ -91,6 +93,24 @@ def get_action_brief(repository: Repository = Depends(get_repository)):
         raise HTTPException(status_code=503, detail=str(error)) from error
     except RuntimeError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
+
+
+@app.post(
+    "/opportunities/{opportunity_id}/notification-intents",
+    response_model=NotificationIntentReceipt,
+    status_code=201,
+)
+def record_notification_intent(
+    opportunity_id: str,
+    payload: NotificationIntentCreate,
+    repository: Repository = Depends(get_repository),
+):
+    try:
+        return repository.record_notification_intent(opportunity_id, payload)
+    except OpportunityNotFoundError as error:
+        raise HTTPException(status_code=404, detail="opportunity not found") from error
+    except IdempotencyConflictError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 
 @app.post(

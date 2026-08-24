@@ -14,6 +14,8 @@ from .models import (
     ExecutionApproval,
     MemoryEvent,
     MemoryEventCreate,
+    NotificationIntentCreate,
+    NotificationIntentReceipt,
     Opportunity,
     OpportunityCreate,
 )
@@ -47,6 +49,9 @@ class DemoRepository:
         self._events: dict[str, list[MemoryEvent]] = {}
         self._executions: dict[str, Execution] = {}
         self._execution_keys: dict[tuple[str, str], str] = {}
+        self._notification_intents: dict[
+            tuple[str, str, str], NotificationIntentReceipt
+        ] = {}
         self._lock = RLock()
 
     @contextmanager
@@ -118,6 +123,44 @@ class DemoRepository:
                 for item in self._opportunities.values()
                 if item.status in {"candidate", "active", "blocked"}
             ]
+
+    def record_notification_intent(
+        self, opportunity_id: str, payload: NotificationIntentCreate
+    ) -> NotificationIntentReceipt:
+        with self._lock:
+            if opportunity_id not in self._opportunities:
+                raise OpportunityNotFoundError(opportunity_id)
+            content_bytes = payload.content.encode("utf-8")
+            content_digest = hashlib.sha256(content_bytes).hexdigest()
+            key = (opportunity_id, payload.channel, payload.deduplication_key)
+            existing = self._notification_intents.get(key)
+            if existing is not None:
+                if existing.content_digest != content_digest:
+                    raise IdempotencyConflictError(
+                        "notification key already binds different content"
+                    )
+                return existing
+            receipt = NotificationIntentReceipt(
+                id=str(uuid4()),
+                opportunity_id=opportunity_id,
+                channel=payload.channel,
+                deduplication_key=payload.deduplication_key,
+                content_digest=content_digest,
+                content_bytes=len(content_bytes),
+                created_at=datetime.now(timezone.utc),
+            )
+            self._notification_intents[key] = receipt
+            self.append_event(
+                opportunity_id,
+                MemoryEventCreate(
+                    kind="progress",
+                    detail=(
+                        f"Recorded deduplicated {payload.channel} notification "
+                        f"intent {receipt.id}."
+                    ),
+                ),
+            )
+            return receipt
 
     def plan_evidence_check(
         self, opportunity_id: str, payload: EvidenceCheckCreate

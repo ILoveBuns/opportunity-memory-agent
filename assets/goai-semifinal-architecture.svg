@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820" role="img" aria-labelledby="title desc">
+  <title id="title">Opportunity Memory Agent semifinal architecture</title>
+  <desc id="desc">A source-bound opportunity enters append-only memory and deterministic ranking. Gemini creates advisory briefs only. Bounded execution requires human approval, deterministic verification, result write-back, and deduplicated notification intent receipts.</desc>
+  <rect width="1400" height="820" fill="#07111f"/>
+  <g font-family="Inter,Arial,sans-serif">
+    <text x="68" y="72" fill="#f4f8fb" font-size="40" font-weight="700">Opportunity Memory Agent</text>
+    <text x="68" y="108" fill="#9eb3c8" font-size="19">Auditable long-running opportunity control plane · GOAI semifinal candidate</text>
+    <rect x="1080" y="54" width="252" height="44" rx="22" fill="#173b45" stroke="#55d6be"/>
+    <text x="1206" y="82" fill="#b9fff0" text-anchor="middle" font-size="15" font-weight="700">SYNTHETIC EVIDENCE PATH</text>
+
+    <g fill="#102238" stroke="#55d6be" stroke-width="2.5">
+      <rect x="68" y="184" width="240" height="116" rx="18"/>
+      <rect x="340" y="184" width="250" height="116" rx="18"/>
+      <rect x="622" y="184" width="250" height="116" rx="18"/>
+      <rect x="904" y="184" width="250" height="116" rx="18"/>
+    </g>
+    <g fill="#f4f8fb" text-anchor="middle" font-size="18" font-weight="700">
+      <text x="188" y="230">Opportunity intake</text>
+      <text x="465" y="230">Append-only memory</text>
+      <text x="747" y="230">Deterministic ranker</text>
+      <text x="1029" y="230">Advisory brief</text>
+    </g>
+    <g fill="#9eb3c8" text-anchor="middle" font-size="15">
+      <text x="188" y="260">deadline · reward · status</text>
+      <text x="188" y="282">confidence · next action</text>
+      <text x="465" y="260">review · blocker · progress</text>
+      <text x="465" y="282">immutable timeline</text>
+      <text x="747" y="260">deadline pressure + state</text>
+      <text x="747" y="282">explainable priority</text>
+      <text x="1029" y="260">Gemini on top-10 facts</text>
+      <text x="1029" y="282">no authority to approve</text>
+    </g>
+
+    <g stroke="#7eb8ca" stroke-width="4" fill="none">
+      <path d="M308 242h26"/><path d="M590 242h26"/><path d="M872 242h26"/>
+    </g>
+    <g fill="#7eb8ca">
+      <path d="M334 242l-14-9v18z"/><path d="M616 242l-14-9v18z"/><path d="M898 242l-14-9v18z"/>
+    </g>
+
+    <text x="68" y="372" fill="#55d6be" font-size="17" font-weight="700" letter-spacing="2">BOUNDED ACTION LOOP</text>
+    <g fill="#102238" stroke="#5d7894" stroke-width="2">
+      <rect x="68" y="400" width="190" height="104" rx="16"/>
+      <rect x="304" y="400" width="190" height="104" rx="16"/>
+      <rect x="540" y="400" width="190" height="104" rx="16"/>
+      <rect x="776" y="400" width="190" height="104" rx="16"/>
+      <rect x="1012" y="400" width="190" height="104" rx="16"/>
+    </g>
+    <g fill="#f4f8fb" text-anchor="middle" font-size="16" font-weight="700">
+      <text x="163" y="443">Plan</text><text x="399" y="443">Human approval</text>
+      <text x="635" y="443">Evidence adapter</text><text x="871" y="443">SHA-256 verify</text>
+      <text x="1107" y="443">Result write-back</text>
+    </g>
+    <g fill="#9eb3c8" text-anchor="middle" font-size="13">
+      <text x="163" y="470">stable idempotency key</text><text x="163" y="489">same key + change → 409</text>
+      <text x="399" y="470">identity · terms · payment</text><text x="399" y="489">external publish boundary</text>
+      <text x="635" y="470">raw evidence hashed</text><text x="635" y="489">digest + bytes persisted</text>
+      <text x="871" y="470">match → succeeded</text><text x="871" y="489">mismatch → blocked</text>
+      <text x="1107" y="470">event + status + next step</text><text x="1107" y="489">drives recovery</text>
+    </g>
+    <g stroke="#7eb8ca" stroke-width="4" fill="none">
+      <path d="M258 452h40"/><path d="M494 452h40"/><path d="M730 452h40"/><path d="M966 452h40"/>
+    </g>
+    <g fill="#7eb8ca">
+      <path d="M298 452l-13-8v16z"/><path d="M534 452l-13-8v16z"/>
+      <path d="M770 452l-13-8v16z"/><path d="M1006 452l-13-8v16z"/>
+    </g>
+
+    <g fill="#0c1b2b" stroke="#28435f" stroke-width="2">
+      <rect x="68" y="584" width="390" height="142" rx="18"/>
+      <rect x="505" y="584" width="390" height="142" rx="18"/>
+      <rect x="942" y="584" width="390" height="142" rx="18"/>
+    </g>
+    <g fill="#f4f8fb" font-size="20" font-weight="700">
+      <text x="92" y="624">CockroachDB durable state</text>
+      <text x="529" y="624">Notification intent receipt</text>
+      <text x="966" y="624">Synthetic benchmark receipt</text>
+    </g>
+    <g fill="#9eb3c8" font-size="15">
+      <text x="92" y="654">opportunities · events · executions</text>
+      <text x="92" y="680">unique constraints enforce safe retry</text>
+      <text x="92" y="706">demo mode is labelled in-memory</text>
+      <text x="529" y="654">opportunity + channel + dedup key</text>
+      <text x="529" y="680">content digest only · no delivery claim</text>
+      <text x="529" y="706">same key + changed content → 409</text>
+      <text x="966" y="654">ranking · recovery · approval · privacy</text>
+      <text x="966" y="680">execution + notification deduplication</text>
+      <text x="966" y="706">deterministic JSON · passed=true</text>
+    </g>
+
+    <text x="700" y="784" text-anchor="middle" fill="#7f96ad" font-size="14">No automatic payment, registration, account action, or external-message delivery is claimed.</text>
+  </g>
+</svg>

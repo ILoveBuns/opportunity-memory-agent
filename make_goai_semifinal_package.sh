@@ -29,6 +29,10 @@ rm -rf "$stage/devpost_demo_narration" "$stage/goai_demo_narration"
 rm -f "$stage/assets/opportunity-memory-agent-devpost-1080p.mp4"
 rm -f "$stage/GOAI_SUBMISSION_PACKAGE.zip" "$stage/GOAI_SEMIFINAL_PACKAGE.zip"
 
+PYTHONPATH="$root:$root/.deps" "$python_bin" \
+  "$root/scripts/run_semifinal_benchmark.py" \
+  --output "$stage/GOAI_SEMIFINAL_BENCHMARK.json" >/dev/null
+
 commit="$(git -C "$root" rev-parse HEAD)"
 python_version="$($python_bin --version 2>&1)"
 {
@@ -43,6 +47,10 @@ python_version="$($python_bin --version 2>&1)"
   (cd "$stage" && sha256sum \
     GOAI_SEMIFINAL_PROPOSAL.md \
     GOAI_SEMIFINAL_READINESS.md \
+    GOAI_SEMIFINAL_DEMO_SCRIPT.md \
+    GOAI_SEMIFINAL_BENCHMARK.json \
+    assets/goai-semifinal-architecture.svg \
+    scripts/run_semifinal_benchmark.py \
     README.md \
     requirements.txt)
 } > "$stage/GOAI_SEMIFINAL_MANIFEST.txt"

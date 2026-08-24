@@ -14,6 +14,9 @@ def test_dashboard_exposes_demo_workflow() -> None:
     assert "Append immutable event" in response.text
     assert "Grounded Gemini brief" in response.text
     assert "Approval-gated execution loop" in response.text
+    assert "Deduplicated notification intent" in response.text
+    assert "does not send or claim delivery" in response.text
+    assert "notification-intents" in response.text
     assert "idempotency_key" in response.text
     assert "join('\\n\\n')" in response.text
     assert "SYNTHETIC DEMO · IN-MEMORY" in response.text

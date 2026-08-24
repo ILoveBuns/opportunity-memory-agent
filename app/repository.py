@@ -12,6 +12,8 @@ from .models import (
     Execution,
     ExecutionApproval,
     MemoryEventCreate,
+    NotificationIntentCreate,
+    NotificationIntentReceipt,
     Opportunity,
     OpportunityCreate,
 )
@@ -118,6 +120,61 @@ class Repository:
                    WHERE status IN ('candidate', 'active', 'blocked')"""
             ).fetchall()
         return [Opportunity.model_validate(row) for row in rows]
+
+    def record_notification_intent(
+        self, opportunity_id: str, payload: NotificationIntentCreate
+    ) -> NotificationIntentReceipt:
+        notification_id = str(uuid4())
+        content_bytes = payload.content.encode("utf-8")
+        content_digest = hashlib.sha256(content_bytes).hexdigest()
+        with self.connection() as connection, connection.transaction():
+            if connection.execute(
+                "SELECT 1 FROM opportunities WHERE id = %s", (opportunity_id,)
+            ).fetchone() is None:
+                raise OpportunityNotFoundError(opportunity_id)
+            row = connection.execute(
+                """INSERT INTO notification_intents
+                   (id, opportunity_id, channel, deduplication_key,
+                    content_digest, content_bytes)
+                   VALUES (%s, %s, %s, %s, %s, %s)
+                   ON CONFLICT (opportunity_id, channel, deduplication_key)
+                   DO NOTHING
+                   RETURNING *""",
+                (
+                    notification_id,
+                    opportunity_id,
+                    payload.channel,
+                    payload.deduplication_key,
+                    content_digest,
+                    len(content_bytes),
+                ),
+            ).fetchone()
+            if row is None:
+                existing = connection.execute(
+                    """SELECT * FROM notification_intents
+                       WHERE opportunity_id = %s AND channel = %s
+                         AND deduplication_key = %s""",
+                    (
+                        opportunity_id,
+                        payload.channel,
+                        payload.deduplication_key,
+                    ),
+                ).fetchone()
+                if existing["content_digest"] != content_digest:
+                    raise IdempotencyConflictError(
+                        "notification key already binds different content"
+                    )
+                return NotificationIntentReceipt.model_validate(existing)
+            connection.execute(
+                """INSERT INTO memory_events (id, opportunity_id, kind, detail)
+                   VALUES (%s, %s, 'progress', %s)""",
+                (
+                    str(uuid4()),
+                    opportunity_id,
+                    f"Recorded deduplicated {payload.channel} notification intent {notification_id}.",
+                ),
+            )
+        return NotificationIntentReceipt.model_validate(row)
 
     def plan_evidence_check(
         self, opportunity_id: str, payload: EvidenceCheckCreate

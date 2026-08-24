@@ -41,6 +41,17 @@ ALTER TABLE executions ADD COLUMN IF NOT EXISTS idempotency_key STRING;
 CREATE UNIQUE INDEX IF NOT EXISTS executions_idempotency_key
     ON executions (opportunity_id, action_kind, idempotency_key)
     WHERE idempotency_key IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS notification_intents (
+    id UUID PRIMARY KEY,
+    opportunity_id UUID NOT NULL REFERENCES opportunities(id) ON DELETE CASCADE,
+    channel STRING NOT NULL CHECK (channel IN ('email','webhook','in_app')),
+    deduplication_key STRING NOT NULL,
+    content_digest STRING NOT NULL,
+    content_bytes INT8 NOT NULL CHECK (content_bytes > 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (opportunity_id, channel, deduplication_key)
+);
 """
 
 
