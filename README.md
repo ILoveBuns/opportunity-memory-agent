@@ -54,6 +54,10 @@ are created automatically by this repository.
 - `GET /opportunities/{id}/memory` returns the complete durable timeline.
 - `GET /actions` ranks the next actions using deadline, status, and confidence.
 - `GET /actions/brief` asks Gemini for an evidence-grounded Markdown action brief.
+- `POST /discover` uses SerpApi as the live discovery dependency. It accepts a
+  Google Search, Google News, or Google Jobs query and returns structured source
+  evidence with canonical URLs, source ranking, query, engine, and retrieval
+  time. Set `SERPAPI_API_KEY`; missing credentials fail closed with HTTP 503.
 - `POST /opportunities/{id}/executions/evidence-check` creates a bounded,
   deterministic verification plan. A required idempotency key returns the same
   plan for safe retries and rejects key reuse with different evidence. Separate approval and run endpoints enforce
@@ -73,6 +77,27 @@ and is instructed to treat their values as untrusted data and not to invent
 eligibility, progress, or rewards. The API key is sent in Google's documented
 `x-goog-api-key` header rather than placed in the request URL. Set
 `GEMINI_API_KEY`; `GEMINI_MODEL` defaults to `gemini-2.5-flash`.
+
+The SerpApi adapter treats search results as evidence rather than verified
+opportunities. It removes common tracking parameters, deterministically
+deduplicates canonical source URLs, and preserves enough provenance for a later
+agent or reviewer to validate reward, eligibility, and deadline claims. Mocked
+contract tests cover normalization, deduplication, limits, provider errors, and
+HTTP failures. A live-call receipt must be captured with an event API key before
+claiming the DevNetwork SerpApi integration is complete.
+
+After receiving an event API key, capture one privacy-safe live receipt without
+printing or persisting the credential:
+
+```bash
+SERPAPI_API_KEY=... python scripts/run_serpapi_evidence.py \
+  "open source AI bounties with cash prizes" \
+  --output evidence/serpapi-live.json
+```
+
+The receipt records source URLs, positions, hashes, query, engine, and retrieval
+time. It deliberately excludes the API key and raw response payload. Review the
+sources manually before treating any reward or deadline as verified.
 
 ## Tests
 

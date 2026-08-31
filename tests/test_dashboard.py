@@ -13,6 +13,12 @@ def test_dashboard_exposes_demo_workflow() -> None:
     assert "Ranked action queue" in response.text
     assert "Append immutable event" in response.text
     assert "Grounded Gemini brief" in response.text
+    assert "Live opportunity discovery" in response.text
+    assert "Discover live evidence" in response.text
+    assert "Source evidence is unverified" in response.text
+    assert "fetch('/discover'" not in response.text
+    assert "json('/discover'" in response.text
+    assert "noopener noreferrer" in response.text
     assert "Approval-gated execution loop" in response.text
     assert "idempotency_key" in response.text
     assert "join('\\n\\n')" in response.text

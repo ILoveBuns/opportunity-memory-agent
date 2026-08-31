@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 Status = Literal["candidate", "active", "blocked", "submitted", "closed"]
 EventKind = Literal["created", "review", "progress", "blocker", "submission"]
 ExecutionState = Literal["planned", "approved", "succeeded", "failed"]
+SearchEngine = Literal["google", "google_news", "google_jobs"]
 
 
 class OpportunityCreate(BaseModel):
@@ -73,3 +74,26 @@ class Execution(BaseModel):
     approval_note: str | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class DiscoveryRequest(BaseModel):
+    query: str = Field(min_length=3, max_length=300)
+    engine: SearchEngine = "google"
+    limit: int = Field(default=10, ge=1, le=20)
+
+
+class SearchEvidence(BaseModel):
+    title: str
+    url: str
+    snippet: str
+    position: int
+    query: str
+    engine: SearchEngine
+    retrieved_at: datetime
+
+
+class DiscoveryResponse(BaseModel):
+    provider: Literal["serpapi"] = "serpapi"
+    query: str
+    engine: SearchEngine
+    candidates: list[SearchEvidence]

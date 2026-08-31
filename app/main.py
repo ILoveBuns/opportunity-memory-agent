@@ -1,3 +1,5 @@
+import os
+
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 
@@ -5,6 +7,8 @@ from .dashboard import DASHBOARD_HTML
 from .gemini import generate_action_brief
 from .models import (
     EvidenceCheckCreate,
+    DiscoveryRequest,
+    DiscoveryResponse,
     Execution,
     ExecutionApproval,
     MemoryEvent,
@@ -14,6 +18,7 @@ from .models import (
     RankedAction,
 )
 from .ranking import is_actionable, rank_action
+from .serpapi import SerpApiClient, SerpApiError
 from .repository import (
     ExecutionNotFoundError,
     IdempotencyConflictError,
@@ -27,6 +32,15 @@ app = FastAPI(title="Opportunity Memory Agent", version="0.2.0")
 
 def get_repository() -> Repository:
     return Repository()
+
+
+def get_serpapi_client() -> SerpApiClient:
+    try:
+        return SerpApiClient(os.environ["SERPAPI_API_KEY"])
+    except (KeyError, ValueError) as error:
+        raise HTTPException(
+            status_code=503, detail="SerpApi integration is not configured"
+        ) from error
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
@@ -90,6 +104,17 @@ def get_action_brief(repository: Repository = Depends(get_repository)):
     except ValueError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
     except RuntimeError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+
+@app.post("/discover", response_model=DiscoveryResponse)
+def discover_opportunities(
+    payload: DiscoveryRequest,
+    client: SerpApiClient = Depends(get_serpapi_client),
+):
+    try:
+        return client.discover(payload.query, payload.engine, payload.limit)
+    except SerpApiError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
 
 
